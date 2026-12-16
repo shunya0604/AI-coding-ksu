@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>京都産業大学 キャンパスMAP(新入生向け)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--navy:#1f3a5f;--navy2:#2c5282;--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5b6776;--line:#dde3ea;--warn:#b45309;--warnbg:#fff7e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:4px 0 0;font-size:.8rem;opacity:.85}
+.wrap{max-width:1100px;margin:0 auto;padding:12px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:860px){.wrap{grid-template-columns:380px 1fr;align-items:start}.right{position:sticky;top:8px}}
+input[type=search]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.chip{flex:none;border:1px solid var(--navy2);background:#fff;color:var(--navy2);border-radius:20px;padding:7px 12px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--navy2);color:#fff}
+.list{display:grid;gap:8px;max-height:60vh;overflow:auto}
+.item{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;text-align:left;width:100%}
+.item.on{border-color:var(--navy2);box-shadow:0 0 0 2px #c3d4ea}
+.ico{flex:none;width:44px;height:44px;border-radius:10px;background:#e8eef6;display:grid;place-items:center;font-size:1.5rem}
+.item b{display:block}
+.item small{color:var(--sub)}
+.map{border:0;width:100%;height:46vh;min-height:280px;border-radius:12px;background:#dfe5ec}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.detail h2{margin:0 0 4px;font-size:1.1rem}
+.tag{display:inline-block;background:#e8eef6;color:var(--navy);border-radius:6px;font-size:.75rem;padding:2px 8px}
+dl{margin:10px 0 0;display:grid;grid-template-columns:7.5em 1fr;gap:6px 8px;font-size:.9rem}
+dt{color:var(--sub)}dd{margin:0}
+.unk{color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 4px}
+.btn{display:inline-block;margin-top:12px;background:var(--navy2);color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-size:.9rem}
+.note{font-size:.75rem;color:var(--sub);margin:8px 2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏫 京都産業大学 キャンパスMAP</h1>
+  <p>新入生向け|施設を選ぶとGoogleマップがその場所に移動します</p>
+</header>
+<div class="wrap">
+  <div class="left">
+    <input type="search" id="q" placeholder="施設名・カテゴリで検索(例:食堂、書店、並楽館)">
+    <div class="chips" id="chips"></div>
+    <div class="list" id="list"></div>
+  </div>
+  <div class="right">
+    <iframe class="map" id="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Googleマップ"></iframe>
+    <div class="detail" id="detail"></div>
+    <p class="note">※ <span class="unk">未確認</span> と表示された項目は、現時点で公式情報を確認できていません。営業時間・価格・授業での使用状況は、必ず大学公式サイトや学内掲示、シラバス・時間割で確認してください。ピンの位置はGoogleマップの検索結果に基づきます(建物名で正確に出ない場合は大学公式のキャンパスマップを参照)。</p>
+  </div>
+</div>
+<script>
+const U = '<span class="unk">未確認</span>';
+// 確認できた情報のみ記載。それ以外は null(=未確認と表示)
+const DATA = [
+ {id:'heiraku',name:'並楽館(へいらくかん)',cat:'食堂',icon:'🍜',query:'京都産業大学 並楽館',
+  desc:'厚生施設。食堂・ショップが集まる学生生活の中心。',
+  rows:{'入っている店舗':'1F: らーめん壱馬力/カリーハウス/Campus shop M\'s Style/ファミリーマート、2F: MIYAKO製麺/cosmic bakery cafe、3F: LIBRE/トラベル日本','メニュー':'ラーメン(壱馬力)、カレー(カリーハウス)、うどん(MIYAKO製麺)、パン(cosmic bakery cafe)、松華堂弁当・定食(LIBRE)','価格帯':null,'営業時間':null},
+  src:'大学の過去の広報資料(時期未確認)に基づく。店舗の入れ替わりの可能性あり'},
+ {id:'yuhi',name:'雄飛館|ブックセンター Ascella',cat:'書店',icon:'📚',query:'京都産業大学 雄飛館 ブックセンター',
+  desc:'いて座の星の名を冠した書店(雄飛館1階)。',
+  rows:{'取扱い':'講義用の教科書・参考書、各分野の専門書、学術雑誌','文房具':'文具は並楽館1階の Campus shop M\'s Style で取扱い(文房具・日用品・PC周辺機器・キャンパスグッズ)','営業時間':null},
+  src:'大学の過去の広報資料(時期未確認)に基づく'},
+ {id:'mstyle',name:'Campus shop M\'s Style',cat:'売店',icon:'🛍️',query:'京都産業大学 並楽館',
+  desc:'並楽館1階。文房具・日用品・雑貨・PC周辺機器・学生考案のキャンパスグッズ。',
+  rows:{'販売商品':'文房具、日用品、雑貨、パソコン周辺機器、キャンパスグッズ','営業時間':null},
+  src:'大学の過去の広報資料(時期未確認)に基づく'},
+ {id:'fm',name:'ファミリーマート(並楽館1F)',cat:'売店',icon:'🏪',query:'京都産業大学 並楽館',
+  desc:'並楽館1階のコンビニ。',rows:{'販売商品':'コンビニ商品','営業時間':null},
+  src:'大学の過去の広報資料(時期未確認)に基づく'},
+ {id:'seven',name:'セブン-イレブン(3号館1F)',cat:'売店',icon:'🏪',query:'京都産業大学 3号館',
+  desc:'3号館1階のコンビニ。',rows:{'販売商品':'コンビニ商品','営業時間':null},
+  src:'大学の過去の広報資料(時期未確認)に基づく。現在の営業は要確認'},
+ {id:'travel',name:'トラベル日本(並楽館3F)',cat:'その他',icon:'🚆',query:'京都産業大学 並楽館',
+  desc:'JR切符の手配から海外旅行まで扱う旅行代理店。',rows:{'利用目的':'帰省時のJR切符手配、旅行相談','営業時間':null},
+  src:'大学の過去の広報資料(時期未確認)に基づく'},
+ {id:'lib',name:'図書館',cat:'図書館',icon:'📖',query:'京都産業大学 図書館',
+  desc:'学内の図書館(公開イベント時には一般公開された実績あり)。',
+  rows:{'利用方法':null,'自習スペース':null,'開館時間':null},
+  src:'利用方法・時間は図書館公式サイトで確認してください'},
+ {id:'obs',name:'神山天文台',cat:'その他',icon:'🔭',query:'京都産業大学 神山天文台',
+  desc:'口径1.3mの荒木望遠鏡を有する天文台。',
+  rows:{'設備':'荒木望遠鏡(口径1.3m)','利用目的':'学生スタッフによる案内・公開(イベント時に公開された実績あり)','開館時間':null},
+  src:'教育懇談会2025(2025年10月)プログラムに基づく'},
+ {id:'soi',name:'SOIcafe',cat:'食堂',icon:'☕',query:'京都産業大学 SOIcafe',
+  desc:'本学学生起業家によるカフェ(イベント資料に記載)。',
+  rows:{'メニュー':null,'営業時間':null,'場所':null},
+  src:'教育懇談会2025プログラムに記載。常設かどうかを含め未確認'},
+ {id:'lect',name:'講義棟(各号館)',cat:'講義棟',icon:'🏢',query:'京都産業大学 講義棟',
+  desc:'授業で使う教室棟。号館名と学部・学科の対応、授業での使用状況の公式データは確認できていません。',
+  rows:{'主に使用する授業':null,'関連する学部・学科':null,'確認方法':'履修登録後の時間割・教室表示、大学公式キャンパスマップで確認'},
+  src:'号館ごとの情報は公式情報を確認のうえ追記してください(3号館にセブン-イレブンがあることのみ確認)'}
+];
+const CATS=['すべて','講義棟','食堂','書店','図書館','売店','その他'];
+let cat='すべて',sel=null;
+const $=id=>document.getElementById(id);
+function render(){
+  const k=$('q').value.trim().toLowerCase();
+  const items=DATA.filter(d=>(cat==='すべて'||d.cat===cat)&&(!k||(d.name+d.cat+d.desc).toLowerCase().includes(k)));
+  $('chips').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('list').innerHTML=items.map(d=>`<button class="item ${sel&&sel.id===d.id?'on':''}" data-id="${d.id}"><span class="ico">${d.icon}</span><span><b>${d.name}</b><small>${d.cat}</small></span></button>`).join('')||'<p class="note">該当する施設がありません</p>';
+}
+function show(d){
+  sel=d;
+  const src='https://www.google.com/maps?q='+encodeURIComponent(d.query)+'&hl=ja&z=17&output=embed';
+  $('map').src=src;
+  const rows=Object.entries(d.rows).map(([k,v])=>`<dt>${k}</dt><dd>${v||U}</dd>`).join('');
+  $('detail').innerHTML=`<h2>${d.icon} ${d.name}</h2><span class="tag">${d.cat}</span><p>${d.desc}</p><dl>${rows}</dl><p class="note">情報源: ${d.src}</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.query)}">Googleマップアプリで開く</a>`;
+  render();
+}
+$('q').addEventListener('input',render);
+$('chips').addEventListener('click',e=>{const c=e.target.dataset.c;if(c){cat=c;render()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.item');if(b)show(DATA.find(d=>d.id===b.dataset.id))});
+render();show(DATA[0]);
+</script>
+</body>
+</html>
