@@ -1,0 +1,989 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d32">
+<title>KSU Campus Guide | 京都産業大学</title>
+<style>
+:root{
+  --green:#123d32;
+  --green2:#245b49;
+  --gold:#c6a66b;
+  --bg:#f5f6f2;
+  --line:#e5e9e3;
+  --muted:#758078;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#24352d;
+  font-family:"Noto Sans JP","Yu Gothic",sans-serif;
+}
+button,input{font:inherit}
+a{color:inherit}
+header{
+  height:70px;
+  background:var(--green);
+  color:white;
+  padding:0 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{font-size:19px;font-weight:800;letter-spacing:1px}
+.logo small{display:block;color:#d8c18d;font-size:9px;letter-spacing:2px}
+.header-links{display:flex;gap:10px}
+.header-links a{
+  color:white;text-decoration:none;font-size:11px;
+  border:1px solid #ffffff55;border-radius:20px;padding:9px 13px;
+}
+.hero{
+  padding:38px 6%;
+  color:white;
+  background:linear-gradient(110deg,#123d32,#2d674f);
+}
+.hero .eyebrow{color:#e2c98e;font-size:11px;letter-spacing:3px}
+.hero h1{font-size:clamp(25px,4vw,36px);margin:12px 0}
+.hero p{font-size:13px;line-height:1.9;color:#e1ebe4;margin:0}
+.container{max-width:1400px;margin:28px auto;padding:0 20px}
+.heading{
+  display:flex;justify-content:space-between;align-items:end;
+  gap:10px;margin-bottom:15px;
+}
+.heading h2{font-size:20px;margin:0}
+.heading small{font-size:11px;color:var(--muted)}
+.search{
+  display:flex;gap:10px;margin-bottom:13px;
+}
+.search input{
+  width:100%;padding:14px 16px;border:1px solid var(--line);
+  border-radius:10px;background:white;outline:none;
+}
+.search input:focus{border-color:var(--green2)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter{
+  border:1px solid var(--line);border-radius:30px;
+  padding:9px 14px;background:white;color:#53645a;
+  font-size:12px;cursor:pointer;
+}
+.filter.active{background:var(--green);color:white;border-color:var(--green)}
+.layout{
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.8fr);
+  gap:18px;align-items:start;
+}
+.panel{
+  background:white;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;
+}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 18px;border-bottom:1px solid var(--line);
+}
+.panel-head h3{margin:0;font-size:15px}
+.panel-head small{font-size:10px;color:var(--muted)}
+.map-info{
+  margin:13px 15px 0;padding:10px 12px;
+  background:#f7f4e9;color:#78683e;border-radius:8px;
+  font-size:11px;line-height:1.7;
+}
+.map-frame{
+  width:100%;height:570px;border:0;display:block;
+  background:#e7ece7;
+}
+.map-actions{display:flex;gap:10px;padding:12px 15px}
+.map-actions a{
+  flex:1;text-align:center;text-decoration:none;
+  border:1px solid var(--line);border-radius:8px;
+  padding:10px;font-size:11px;color:var(--green);
+}
+.list{max-height:650px;overflow:auto}
+.item{
+  width:100%;border:0;border-bottom:1px solid var(--line);
+  background:white;padding:14px;
+  display:flex;align-items:center;gap:12px;
+  text-align:left;cursor:pointer;
+}
+.item:hover,.item.selected{background:#edf4ef}
+.item-icon{
+  width:43px;height:43px;border-radius:12px;
+  background:#edf3ec;display:grid;place-items:center;
+  font-size:22px;flex-shrink:0;
+}
+.item-main{min-width:0;flex:1}
+.item-main strong{display:block;font-size:13px;margin-bottom:4px}
+.item-main small{display:block;font-size:10px;color:var(--muted)}
+.item-arrow{color:#9ca89f}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.detail{margin-top:20px;display:none}
+.detail.show{display:block}
+.detail-content{padding:20px}
+.detail-top{display:flex;align-items:center;gap:14px}
+.detail-icon{
+  width:58px;height:58px;border-radius:14px;
+  display:grid;place-items:center;background:#edf3ec;font-size:29px;
+}
+.detail h3{font-size:20px;margin:0 0 5px}
+.detail-category{font-size:11px;color:var(--green2)}
+.detail-desc{font-size:13px;line-height:1.9;color:#59665e;margin:17px 0}
+.detail-row{
+  display:grid;grid-template-columns:105px 1fr;
+  gap:10px;padding:12px 0;border-top:1px solid var(--line);
+  font-size:12px;line-height:1.8;
+}
+.detail-row b{color:#69776e}
+.detail-row span{white-space:pre-line}
+.verified{
+  display:inline-block;background:#eaf3eb;color:#285b42;
+  padding:5px 9px;border-radius:20px;font-size:10px;margin-top:12px;
+}
+.caution{
+  background:#fff6e7;color:#806b43;padding:12px;
+  border-radius:8px;font-size:11px;line-height:1.8;margin-top:14px;
+}
+.detail-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.detail-links a{
+  display:inline-block;background:var(--green);color:white;
+  text-decoration:none;padding:11px 14px;border-radius:8px;font-size:11px;
+}
+.detail-links a.secondary{background:#eef2ed;color:var(--green)}
+.guide{
+  margin-top:22px;padding:20px;background:#eaf0e9;border-radius:12px;
+}
+.guide h3{font-size:15px;margin:0 0 10px}
+.guide p{font-size:12px;line-height:1.9;color:#536158;margin:0}
+.sources{
+  margin-top:20px;padding:20px;background:white;
+  border:1px solid var(--line);border-radius:12px;
+}
+.sources h3{font-size:14px;margin:0 0 12px}
+.sources a{
+  display:block;color:var(--green2);font-size:12px;
+  padding:8px 0;text-decoration:none;border-bottom:1px solid var(--line);
+}
+footer{
+  margin-top:30px;background:var(--green);color:#dce6df;
+  text-align:center;padding:25px 15px;font-size:11px;line-height:2;
+}
+footer a{color:#e4ca91}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .map-frame{height:430px}
+  .list{max-height:420px}
+}
+@media(max-width:480px){
+  header{padding:0 14px;height:62px}
+  .logo{font-size:16px}
+  .header-links a{font-size:9px;padding:8px}
+  .container{padding:0 12px;margin-top:20px}
+  .hero{padding:30px 20px}
+  .map-frame{height:370px}
+  .detail-row{grid-template-columns:85px 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    KSU CAMPUS GUIDE
+    <small>KYOTO SANGYO UNIVERSITY</small>
+  </div>
+  <div class="header-links">
+    <a href="https://www.kyoto-su.ac.jp/campus/cam_map/" target="_blank">公式MAP ↗</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">WELCOME TO KSU</div>
+  <h1>大学生活の目的地を、すぐ見つけよう。</h1>
+  <p>
+    京都産業大学の建物・食堂・書店・図書館を検索。<br>
+    気になる施設を選ぶとGoogle Mapsで場所を確認できます。
+  </p>
+</section>
+
+<main class="container">
+
+  <div class="heading">
+    <h2>キャンパス施設検索</h2>
+    <small id="count">施設を読み込み中</small>
+  </div>
+
+  <div class="search">
+    <input id="search" type="search"
+      placeholder="施設名・学部・メニュー・キーワードで検索">
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="filter active" data-cat="すべて">すべて</button>
+    <button class="filter" data-cat="講義棟">🏫 講義棟</button>
+    <button class="filter" data-cat="食堂">🍚 食堂</button>
+    <button class="filter" data-cat="書店">📚 書店</button>
+    <button class="filter" data-cat="図書館">📖 図書館</button>
+    <button class="filter" data-cat="売店">🛍️ 売店</button>
+    <button class="filter" data-cat="学習施設">💻 学習施設</button>
+    <button class="filter" data-cat="その他">🌿 その他</button>
+  </div>
+
+  <div class="layout">
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>📍 Google Maps</h3>
+        <small id="mapTitle">京都産業大学</small>
+      </div>
+
+      <div class="map-info">
+        Google Mapsを表示しています。施設一覧を選択すると、その施設名で地図を検索します。
+        建物内部の入口や階数は現地の案内表示も確認してください。
+      </div>
+
+      <iframe
+        id="googleMap"
+        class="map-frame"
+        title="京都産業大学 Google Maps"
+        src="https://www.google.com/maps?q=京都産業大学%20京都市北区上賀茂本山&output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen>
+      </iframe>
+
+      <div class="map-actions">
+        <a id="openMap"
+          href="https://www.google.com/maps/search/?api=1&query=京都産業大学"
+          target="_blank">Google Mapsで大きく開く ↗</a>
+        <a href="https://www.kyoto-su.ac.jp/campus/cam_map/"
+          target="_blank">大学公式の構内図 ↗</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h3>施設一覧</h3>
+        <small>選択すると詳細表示</small>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+  </div>
+
+  <section class="panel detail" id="detail">
+    <div class="detail-content">
+      <div class="detail-top">
+        <div class="detail-icon" id="dIcon">🏫</div>
+        <div>
+          <h3 id="dName"></h3>
+          <div class="detail-category" id="dCat"></div>
+        </div>
+      </div>
+
+      <span class="verified" id="dStatus">公式情報を確認</span>
+
+      <p class="detail-desc" id="dDesc"></p>
+
+      <div class="detail-row">
+        <b>場所</b><span id="dPlace"></span>
+      </div>
+      <div class="detail-row">
+        <b>利用目的</b><span id="dPurpose"></span>
+      </div>
+      <div class="detail-row">
+        <b>関連学部</b><span id="dFaculty"></span>
+      </div>
+      <div class="detail-row">
+        <b>設備・内容</b><span id="dEquipment"></span>
+      </div>
+      <div class="detail-row">
+        <b>価格の目安</b><span id="dPrice"></span>
+      </div>
+      <div class="detail-row">
+        <b>営業時間</b><span id="dHours"></span>
+      </div>
+
+      <div class="caution" id="dNote"></div>
+
+      <div class="detail-links">
+        <a id="dMap" href="#" target="_blank">この施設をGoogle Mapsで開く ↗</a>
+        <a class="secondary" id="dOfficial" href="#" target="_blank">大学公式情報 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide">
+    <h3>💡 新入生向けキャンパス案内</h3>
+    <p>
+      ・授業の教室は履修登録後の時間割や教室施設Naviで確認できます。<br>
+      ・学食は店舗によって営業日・営業時間が異なります。<br>
+      ・中央図書館や雄飛館のラーニングコモンズは学習場所を探すときに便利です。<br>
+      ・京都産業大学は坂道の多いキャンパスです。移動時間にも余裕を持ちましょう。
+    </p>
+  </section>
+
+  <section class="sources">
+    <h3>公式情報・参考リンク</h3>
+    <a href="https://www.kyoto-su.ac.jp/campus/cam_map/" target="_blank">
+      京都産業大学 キャンパスマップ ↗
+    </a>
+    <a href="https://www.kyoto-su.ac.jp/campus/welfare/" target="_blank">
+      学生食堂・学内店舗案内 ↗
+    </a>
+    <a href="https://www.kyoto-su.ac.jp/campus/access_map/" target="_blank">
+      フリーアクセスマップ ↗
+    </a>
+    <a href="https://www.kyoto-su.ac.jp/campus/library/" target="_blank">
+      図書館案内 ↗
+    </a>
+    <a href="https://www.kyoto-su.ac.jp/" target="_blank">
+      京都産業大学公式サイト ↗
+    </a>
+  </section>
+
+</main>
+
+<footer>
+  <strong>KSU CAMPUS GUIDE</strong><br>
+  京都産業大学 新入生向けキャンパス案内<br>
+  非公式の案内用Webアプリです。<br>
+  営業時間・教室・利用条件は大学公式情報を確認してください。
+</footer>
+
+<script>
+
+// ===========================================
+// 施設データ
+// 公式キャンパスマップ・店舗案内を基準に作成
+// ===========================================
+
+const OFFICIAL_MAP = "https://www.kyoto-su.ac.jp/campus/cam_map/";
+const DINING = "https://www.kyoto-su.ac.jp/campus/welfare/";
+const DEC_HOURS = "https://www.kyoto-su.ac.jp/campuslife/welfare/pdf/december.pdf";
+
+const facilities = [
+
+{
+ id:1,name:"天地館",category:"講義棟",icon:"🏢",
+ place:"天地館",
+ desc:"学生生活に関係するショップや窓口がある建物です。",
+ purpose:"学生生活のサポート・買い物・各種手続き。",
+ faculty:"全学部",
+ equipment:"ファミリーマート、丸善 M's style、丸善パソコンプロショップ、学生情報センター、同窓会事務局。",
+ price:"店舗の商品による",
+ hours:"丸善 M's style：平日10:00～17:00\n丸善パソコンプロショップ：平日10:00～18:00\nファミリーマート：平日8:00～19:00、水曜8:00～18:00、土曜8:00～17:00",
+ note:"営業時間は2026年12月の公式営業案内を基準にしています。休業日・長期休暇中は変更される場合があります。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:2,name:"万有館",category:"講義棟",icon:"🔬",
+ place:"万有館",
+ desc:"理学部関連の施設や大学の入学関連窓口がある建物です。",
+ purpose:"理学部の学習・大学運営・入学相談。",
+ faculty:"理学部",
+ equipment:"理学部事務室、入学センター、広報部。",
+ price:"該当なし",
+ hours:"各窓口の対応時間は公式案内で確認",
+ note:"授業ごとの使用教室は時間割・教室施設Naviで確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:3,name:"10号館（情報教育棟）",category:"講義棟",icon:"💻",
+ place:"10号館 1階・5階など",
+ desc:"情報教育関連の施設と大学の各種センター、食堂がある建物です。",
+ purpose:"情報教育・授業・学生支援・各種事務手続き。",
+ faculty:"全学部。授業教室ごとの対象学部は要確認。",
+ equipment:"情報センター、教学センター、全学共通教育センター、キャリア教育センター、初年次教育センター、やさい食堂イチマルイチ。",
+ price:"食堂のメニューによる",
+ hours:"やさい食堂イチマルイチ：平日11:00～15:00（通常案内）。2026年12月の営業日・時間は公式カレンダーを確認。",
+ note:"大学公式キャンパスマップで10号館の施設を確認しています。食堂の価格・日替わりメニューは公式店舗案内で確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:4,name:"サギタリウス館",category:"講義棟",icon:"🌏",
+ place:"サギタリウス館",
+ desc:"外国語学部・現代社会学部に関連する建物です。",
+ purpose:"講義・語学学習・国際交流。",
+ faculty:"外国語学部、現代社会学部",
+ equipment:"各学部事務室、グローバルコモンズ。",
+ price:"該当なし",
+ hours:"施設の利用時間は要確認",
+ note:"授業ごとの教室は時間割で確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:5,name:"雄飛館",category:"学習施設",icon:"📚",
+ place:"雄飛館",
+ desc:"学習支援や学生生活を支える施設が集まる建物です。",
+ purpose:"自習・グループ学習・学生相談・食事。",
+ faculty:"全学部",
+ equipment:"ラーニングコモンズ、ブックセンターAscella、保健管理センター、学生相談センター、むすびキッチン。",
+ price:"店舗・サービスによる",
+ hours:"ブックセンターAscella：平日8:45～17:00\nむすびキッチン：平日11:30～14:00（2026年12月公式案内）",
+ note:"むすびキッチンは雄飛館2階。昼食時間にラーニングコモンズの一部が食堂として利用されます。",
+ official:DINING
+},
+
+{
+ id:6,name:"真理館",category:"講義棟",icon:"⚖️",
+ place:"真理館 1階",
+ desc:"国際関係学部・法学部の事務室とフードコートがある建物です。",
+ purpose:"講義・学部事務手続き・食事。",
+ faculty:"国際関係学部、法学部",
+ equipment:"すき家、キッチンサン、どうとんぼり神座、各学部事務室。",
+ price:"店舗・メニューによる",
+ hours:"すき家：平日10:00～19:00、土曜10:00～15:00\nキッチンサン：平日11:00～14:00\nどうとんぼり神座：平日11:00～17:00（2026年12月公式案内）",
+ note:"真理館1階には大学公式マップに掲載された飲食店があります。営業時間は月ごとの営業案内を確認してください。",
+ official:DINING
+},
+
+{
+ id:7,name:"4号館",category:"学習施設",icon:"🛠️",
+ place:"4号館",
+ desc:"教育支援・ものづくり・イノベーション関連の施設が集まる建物です。",
+ purpose:"制作活動・学習支援・研究・交流。",
+ faculty:"全学部。アントレプレナーシップ学環関連施設あり。",
+ equipment:"F工房、教育支援研究開発センター、イノベーションセンター、Innovation HUB、Innovationラウンジ。",
+ price:"利用条件による",
+ hours:"施設ごとに要確認",
+ note:"設備の利用には予約や利用条件が設けられている場合があります。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:8,name:"13号館",category:"その他",icon:"💼",
+ place:"13号館",
+ desc:"進路・就職支援やボランティア活動に関係する施設です。",
+ purpose:"就職相談・進路支援・ボランティア活動。",
+ faculty:"全学部",
+ equipment:"進路・就職支援センター、ボランティアセンター。",
+ price:"該当なし",
+ hours:"窓口の受付時間は公式案内で確認",
+ note:"就職相談などは受付方法・予約方法を事前に確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:9,name:"6号館",category:"講義棟",icon:"🏫",
+ place:"6号館",
+ desc:"大学公式キャンパスマップに掲載されている教育施設です。",
+ purpose:"授業・学習。",
+ faculty:"個別の授業利用状況は要確認",
+ equipment:"教室・施設の詳細は公式案内で確認",
+ price:"該当なし",
+ hours:"授業・施設の利用時間による",
+ note:"授業の教室は時間割や教室施設Naviで確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:10,name:"5号館",category:"講義棟",icon:"📊",
+ place:"5号館",
+ desc:"経済学部・経営学部に関連する建物です。",
+ purpose:"講義・学習・学部事務。",
+ faculty:"経済学部、経営学部",
+ equipment:"経済学部事務室、経営学部事務室。",
+ price:"該当なし",
+ hours:"利用時間は要確認",
+ note:"授業教室は時間割・教室施設Naviで確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:11,name:"11号館",category:"講義棟",icon:"🎨",
+ place:"11号館",
+ desc:"文化学部に関連する建物です。",
+ purpose:"講義・学習・学部事務。",
+ faculty:"文化学部",
+ equipment:"文化学部事務室。",
+ price:"該当なし",
+ hours:"利用時間は要確認",
+ note:"授業教室は時間割・教室施設Naviで確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:12,name:"中央図書館",category:"図書館",icon:"📖",
+ place:"中央図書館",
+ desc:"大学の学習・研究を支える図書館です。",
+ purpose:"図書・資料の閲覧、調査、自習。",
+ faculty:"全学部",
+ equipment:"図書・学術資料、閲覧・学習スペースなど。",
+ price:"通常の学生利用条件は図書館公式案内で確認",
+ hours:"開館時間は授業期間・休業期間などで変わるため公式カレンダーを確認",
+ note:"貸出冊数・期間・学外者の利用条件などは図書館の最新案内を確認してください。",
+ official:"https://www.kyoto-su.ac.jp/campus/library/"
+},
+
+{
+ id:13,name:"14号館",category:"講義棟",icon:"💻",
+ place:"14号館",
+ desc:"情報理工学部に関連する建物です。",
+ purpose:"情報理工学の講義・演習・学習。",
+ faculty:"情報理工学部",
+ equipment:"情報理工学部事務室。",
+ price:"該当なし",
+ hours:"授業・施設の利用時間による",
+ note:"情報理工学部の授業教室・実験室は時間割と教室施設Naviで確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:14,name:"15号館",category:"講義棟",icon:"🧬",
+ place:"15号館",
+ desc:"生命科学部に関連する建物です。",
+ purpose:"講義・研究・学習。",
+ faculty:"生命科学部",
+ equipment:"学部関連施設。詳細は公式案内で確認。",
+ price:"該当なし",
+ hours:"利用時間は要確認",
+ note:"授業教室は時間割・教室施設Naviで確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:15,name:"16号館",category:"講義棟",icon:"🧪",
+ place:"16号館",
+ desc:"生命科学部の事務室や研究関連施設がある建物です。",
+ purpose:"生命科学の学習・研究。",
+ faculty:"生命科学部",
+ equipment:"生命科学部事務室、感染症分子研究センター。",
+ price:"該当なし",
+ hours:"利用時間は要確認",
+ note:"実験施設の利用条件は授業・研究活動に応じて確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:16,name:"並楽館",category:"食堂",icon:"🍚",
+ place:"並楽館（福利厚生棟）",
+ desc:"複数の飲食店やコンビニエンスストアが集まる福利厚生施設です。",
+ purpose:"昼食・休憩・買い物。",
+ faculty:"全学部",
+ equipment:"ふじカツ、LIBRE、らーめん壱馬力、MIYAKO製麺、cosmic bakery cafe、ファミリーマート。",
+ price:"店舗・メニューによる",
+ hours:"店舗ごとに異なる。下の各店舗情報を参照。",
+ note:"大学公式キャンパスマップで店舗を確認しています。営業時間は2026年12月の公式営業案内を基準にしています。",
+ official:DINING
+},
+
+{
+ id:17,name:"やさい食堂イチマルイチ",category:"食堂",icon:"🥗",
+ place:"10号館 1階",
+ desc:"野菜をたっぷり使ったメニューを提供する学生食堂です。",
+ purpose:"昼食・健康的な食事。",
+ faculty:"全学部",
+ equipment:"野菜を多く取り入れた食事。日々のメニューは店舗案内で確認。",
+ price:"メニュー・価格は店舗で確認",
+ hours:"平日11:00～15:00（通常案内）。2026年12月は営業日カレンダーを確認。",
+ note:"野菜を使ったメニューが特徴です。最新のメニュー・価格・営業日は公式案内を確認してください。",
+ official:DINING
+},
+
+{
+ id:18,name:"ふじカツ",category:"食堂",icon:"🍛",
+ place:"並楽館 1階",
+ desc:"注文後に揚げるカツを中心とした飲食店です。",
+ purpose:"昼食・定食。",
+ faculty:"全学部",
+ equipment:"揚げたてのカツを使ったボリュームのあるメニュー。",
+ price:"メニュー・価格は要確認",
+ hours:"平日11:30～14:00（2026年12月公式案内）",
+ note:"ラストオーダーは閉店30分前が原則です。月ごとの営業日を確認してください。",
+ official:DINING
+},
+
+{
+ id:19,name:"らーめん壱馬力",category:"食堂",icon:"🍜",
+ place:"並楽館 1階",
+ desc:"ラーメン・つけ麺を提供する飲食店です。",
+ purpose:"昼食・食事。",
+ faculty:"全学部",
+ equipment:"ラーメン、つけ麺など。",
+ price:"メニュー・価格は要確認",
+ hours:"平日11:00～19:00、土曜11:00～14:00（2026年12月公式案内）",
+ note:"土曜の営業時間は平日と異なります。営業日カレンダーを確認してください。",
+ official:DINING
+},
+
+{
+ id:20,name:"MIYAKO製麺",category:"食堂",icon:"🍜",
+ place:"並楽館 2階",
+ desc:"店内で製麺するうどん専門店です。",
+ purpose:"昼食・うどん。",
+ faculty:"全学部",
+ equipment:"店内製麺のうどん、各種トッピング。",
+ price:"メニュー・価格は要確認",
+ hours:"平日11:00～14:00（2026年12月公式案内）",
+ note:"季節・営業日による変更があります。最新情報を確認してください。",
+ official:DINING
+},
+
+{
+ id:21,name:"cosmic bakery cafe",category:"食堂",icon:"🥐",
+ place:"並楽館 2階",
+ desc:"パンやテイクアウト弁当、ホットスナックなどを販売するカフェです。",
+ purpose:"軽食・昼食・テイクアウト。",
+ faculty:"全学部",
+ equipment:"約20種類のテイクアウト弁当、パン、ホットスナックなど。",
+ price:"商品・メニューごとに異なる",
+ hours:"平日11:30～13:30（2026年12月公式案内）",
+ note:"営業日が限定される場合があります。公式営業カレンダーを確認してください。",
+ official:DINING
+},
+
+{
+ id:22,name:"LIBRE（リブレ）",category:"食堂",icon:"🍽️",
+ place:"並楽館 3階",
+ desc:"ビュッフェスタイルを中心としたカフェテリアレストランです。",
+ purpose:"昼食・食事。",
+ faculty:"全学部",
+ equipment:"多種多様なメニュー、ビュッフェスタイルの食事。",
+ price:"メニュー・価格は要確認",
+ hours:"平日11:30～14:00（2026年12月公式案内）",
+ note:"ラストオーダーは閉店30分前が原則です。営業日は公式カレンダーを確認してください。",
+ official:DINING
+},
+
+{
+ id:23,name:"むすびキッチン",category:"食堂",icon:"🍳",
+ place:"雄飛館 2階",
+ desc:"ラーニングコモンズ内にある洋食レストランです。",
+ purpose:"昼食・カフェランチ。",
+ faculty:"全学部",
+ equipment:"ハンバーグ、オムライスなどの洋食メニュー。",
+ price:"メニュー・価格は要確認",
+ hours:"平日11:30～14:00（2026年12月公式案内）",
+ note:"昼食時間のみラーニングコモンズの一部が食堂として利用されます。",
+ official:DINING
+},
+
+{
+ id:24,name:"すき家",category:"食堂",icon:"🍚",
+ place:"真理館 1階",
+ desc:"牛丼などの定番メニューを提供する飲食店です。",
+ purpose:"昼食・夕食。",
+ faculty:"全学部",
+ equipment:"牛丼、定番メニューなど。",
+ price:"メニュー・価格は公式店舗情報で確認",
+ hours:"平日10:00～19:00、土曜10:00～15:00（2026年12月公式案内）",
+ note:"学内フードコートの店舗です。大学の営業案内を確認してください。",
+ official:DINING
+},
+
+{
+ id:25,name:"キッチンサン",category:"食堂",icon:"🍱",
+ place:"真理館 1階",
+ desc:"週替わりメニューや定食、丼メニューを提供する飲食店です。",
+ purpose:"昼食・定食。",
+ faculty:"全学部",
+ equipment:"週替わりメニュー、定食、丼メニュー。",
+ price:"メニュー・価格は要確認",
+ hours:"平日11:00～14:00（2026年12月公式案内）",
+ note:"週替わりメニューは店舗で確認してください。",
+ official:DINING
+},
+
+{
+ id:26,name:"どうとんぼり神座",category:"食堂",icon:"🍜",
+ place:"真理館 1階",
+ desc:"白菜を使ったスープが特徴のラーメン店です。",
+ purpose:"昼食・食事。",
+ faculty:"全学部",
+ equipment:"ラーメンなど。",
+ price:"メニュー・価格は店舗で確認",
+ hours:"平日11:00～17:00（2026年12月公式案内）",
+ note:"学内フードコートの店舗です。営業時間・メニューは変更される場合があります。",
+ official:DINING
+},
+
+{
+ id:27,name:"ブックセンターAscella",category:"書店",icon:"📚",
+ place:"雄飛館 1階",
+ desc:"大学の教科書販売を中心とする学内書店です。",
+ purpose:"教科書・参考書・専門書などの購入。",
+ faculty:"全学部",
+ equipment:"教科書、参考書、専門書、学術雑誌など。",
+ price:"書籍ごとに異なる",
+ hours:"平日8:45～17:00（2026年12月公式案内）",
+ note:"教科書の販売期間や在庫は授業・学期によって異なります。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:28,name:"丸善 M's style",category:"売店",icon:"🛍️",
+ place:"天地館 1階",
+ desc:"学生生活に必要な商品を扱うキャンパスショップです。",
+ purpose:"文房具・日用品・雑貨などの購入。",
+ faculty:"全学部",
+ equipment:"文房具、日用品、雑貨、PC周辺機器、大学オリジナルグッズなど。",
+ price:"商品ごとに異なる",
+ hours:"平日10:00～17:00（2026年12月公式案内）",
+ note:"土曜・日曜・祝日や長期休暇の営業は公式案内を確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:29,name:"丸善 パソコンプロショップ",category:"売店",icon:"💻",
+ place:"天地館 1階",
+ desc:"パソコン関連商品を取り扱うショップです。",
+ purpose:"パソコン・周辺機器などの購入相談。",
+ faculty:"全学部",
+ equipment:"PC関連商品など。取扱商品は店舗で確認。",
+ price:"商品ごとに異なる",
+ hours:"平日10:00～18:00（2026年12月公式案内）",
+ note:"商品の在庫・取扱状況は店舗に確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:30,name:"ファミリーマート（並楽館）",category:"売店",icon:"🏪",
+ place:"並楽館 1階",
+ desc:"キャンパス内のコンビニエンスストアです。",
+ purpose:"飲食物・日用品などの購入。",
+ faculty:"全学部",
+ equipment:"コンビニ商品。",
+ price:"商品ごとに異なる",
+ hours:"平日8:00～19:00、水曜8:00～18:00、土曜8:00～17:00（2026年12月公式案内）",
+ note:"大学公式の月間営業案内を基準にしています。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:31,name:"ファミリーマート（天地館）",category:"売店",icon:"🏪",
+ place:"天地館 1階",
+ desc:"天地館にあるコンビニエンスストアです。",
+ purpose:"飲食物・日用品などの購入。",
+ faculty:"全学部",
+ equipment:"コンビニ商品。",
+ price:"商品ごとに異なる",
+ hours:"平日8:00～19:00、水曜8:00～18:00、土曜8:00～17:00（2026年12月公式案内）",
+ note:"大学公式の月間営業案内を基準にしています。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:32,name:"神山天文台",category:"学習施設",icon:"🔭",
+ place:"神山天文台",
+ desc:"天文学・宇宙科学の研究や教育に関係する施設です。",
+ purpose:"天文学の学習・研究・見学。",
+ faculty:"理学部など",
+ equipment:"天体観測・展示関連設備。",
+ price:"見学条件は公式案内で確認",
+ hours:"公開日・開館時間は公式サイトで確認",
+ note:"一般公開・見学には日程や利用条件が設定される場合があります。",
+ official:"https://www.kyoto-su.ac.jp/campus/observatory/"
+},
+
+{
+ id:33,name:"第2実験室棟",category:"学習施設",icon:"🧪",
+ place:"第2実験室棟",
+ desc:"情報理工学部に関連する実験・実習施設です。",
+ purpose:"実験・実習・研究。",
+ faculty:"情報理工学部",
+ equipment:"実験・実習設備。",
+ price:"該当なし",
+ hours:"授業・研究活動に応じて利用",
+ note:"一般学生が自由に入れる施設とは限りません。利用条件は担当教員等に確認してください。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:34,name:"神山ホール",category:"その他",icon:"🎤",
+ place:"神山ホール",
+ desc:"大学の行事・講演会などで利用されるホール施設です。",
+ purpose:"講演会・式典・大学行事。",
+ faculty:"全学部",
+ equipment:"ホール・イベント関連設備。",
+ price:"イベント・利用条件による",
+ hours:"イベント開催情報で確認",
+ note:"イベントによって入場条件が異なります。",
+ official:OFFICIAL_MAP
+},
+
+{
+ id:35,name:"13号館 進路・就職支援センター",category:"その他",icon:"💼",
+ place:"13号館",
+ desc:"就職活動や進路選択を支援する窓口です。",
+ purpose:"進路相談・就職活動支援。",
+ faculty:"全学部",
+ equipment:"進路・就職支援センター。",
+ price:"無料（学生向け支援）",
+ hours:"受付時間・予約方法は公式案内で確認",
+ note:"相談内容によって予約が必要な場合があります。",
+ official:OFFICIAL_MAP
+}
+
+];
+
+// ===========================================
+// Google Mapsの検索先を切り替える
+// APIキー不要のGoogle Maps検索埋め込み
+// ===========================================
+
+const mapFrame = document.getElementById("googleMap");
+const openMap = document.getElementById("openMap");
+const mapTitle = document.getElementById("mapTitle");
+
+function updateMap(facility){
+  const query = facility
+    ? "京都産業大学 " + facility.place + " " + facility.name
+    : "京都産業大学 京都市北区上賀茂本山";
+
+  const encoded = encodeURIComponent(query);
+
+  mapFrame.src =
+    "https://www.google.com/maps?q=" + encoded + "&output=embed";
+
+  openMap.href =
+    "https://www.google.com/maps/search/?api=1&query=" + encoded;
+
+  mapTitle.textContent = facility ? facility.name : "京都産業大学";
+}
+
+// ===========================================
+// 検索・カテゴリー・一覧
+// ===========================================
+
+const list = document.getElementById("list");
+const search = document.getElementById("search");
+const count = document.getElementById("count");
+const detail = document.getElementById("detail");
+
+let category = "すべて";
+let selected = null;
+
+function render(){
+
+  const word = search.value.trim().toLowerCase();
+
+  const result = facilities.filter(f=>{
+    const matchCategory =
+      category === "すべて" || f.category === category;
+
+    const text = [
+      f.name,f.category,f.place,f.desc,f.purpose,
+      f.faculty,f.equipment,f.price,f.hours
+    ].join(" ").toLowerCase();
+
+    return matchCategory && text.includes(word);
+  });
+
+  count.textContent = result.length + " 件の施設";
+  list.innerHTML = "";
+
+  if(result.length === 0){
+    list.innerHTML =
+      '<div class="empty">該当する施設がありません。</div>';
+    return;
+  }
+
+  result.forEach(f=>{
+    const button = document.createElement("button");
+    button.className = "item" + (selected === f.id ? " selected" : "");
+    button.type = "button";
+
+    const icon = document.createElement("div");
+    icon.className = "item-icon";
+    icon.textContent = f.icon;
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const name = document.createElement("strong");
+    name.textContent = f.name;
+
+    const sub = document.createElement("small");
+    sub.textContent = f.category + " ・ " + f.place;
+
+    main.append(name,sub);
+
+    const arrow = document.createElement("span");
+    arrow.className = "item-arrow";
+    arrow.textContent = "›";
+
+    button.append(icon,main,arrow);
+    button.addEventListener("click",()=>showDetail(f.id));
+
+    list.appendChild(button);
+  });
+}
+
+// ===========================================
+// 施設詳細
+// ===========================================
+
+function setText(id,value){
+  document.getElementById(id).textContent = value || "情報未確認";
+}
+
+function showDetail(id){
+
+  const f = facilities.find(x=>x.id===id);
+  if(!f) return;
+
+  selected = id;
+
+  setText("dIcon",f.icon);
+  setText("dName",f.name);
+  setText("dCat","カテゴリー： "+f.category);
+  setText("dDesc",f.desc);
+  setText("dPlace",f.place);
+  setText("dPurpose",f.purpose);
+  setText("dFaculty",f.faculty);
+  setText("dEquipment",f.equipment);
+  setText("dPrice",f.price);
+  setText("dHours",f.hours);
+  setText("dNote",f.note);
+
+  const mapQuery = encodeURIComponent(
+    "京都産業大学 "+f.place+" "+f.name
+  );
+
+  document.getElementById("dMap").href =
+    "https://www.google.com/maps/search/?api=1&query="+mapQuery;
+
+  document.getElementById("dOfficial").href =
+    f.official || OFFICIAL_MAP;
+
+  detail.classList.add("show");
+
+  updateMap(f);
+  render();
+
+  detail.scrollIntoView({
+    behavior:"smooth",
+    block:"nearest"
+  });
+}
+
+// ===========================================
+// カテゴリー
+// ===========================================
+
+document.querySelectorAll(".filter").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".filter").forEach(b=>
+      b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    category = button.dataset.cat;
+    render();
+  });
+});
+
+search.addEventListener("input",render);
+
+// 初期表示
+render();
+updateMap(null);
+
+</script>
+</body>
+</html>
